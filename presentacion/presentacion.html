@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentación — La Barbería del Barrio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy-950: #030712;
+            --navy-900: #050d1f;
+            --navy-800: #07122b;
+            --navy-700: #0b183a;
+            --navy-600: #0a264e;
+            --navy-500: #04255b;
+            --navy-400: #163b73;
+            --navy-100: #dce6f5;
+            --navy-50: #f0f4fa;
+            --gold: #c9a227;
+            --gold-soft: #f9f3dc;
+            --ink: #0f172a;
+            --muted: #475569;
+            --border: #d6e0ef;
+            --surface: #ffffff;
+            --success: #0f766e;
+            --danger: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--navy-900);
+            color: var(--ink);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Top progress bar */
+        .progress-track {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.12);
+            z-index: 100;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), #e5c158);
+            width: 12.5%;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Deck container */
+        .deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 28px 68px;
+        }
+
+        .slide {
+            position: absolute;
+            width: min(1220px, calc(100vw - 56px));
+            height: min(700px, calc(100vh - 96px));
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(18px) scale(0.985);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+            z-index: 2;
+        }
+
+        /* Dark hero slide variant */
+        .slide.slide-dark {
+            background: radial-gradient(circle at 82% 20%, #163b73 0%, #0a264e 38%, #050d1f 100%);
+            color: #ffffff;
+        }
+
+        /* Standard slide header */
+        .slide-header {
+            padding: 28px 44px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%);
+        }
+
+        .slide-kicker {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--navy-400);
+            margin-bottom: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slide-kicker::before {
+            content: '';
+            display: inline-block;
+            width: 18px;
+            height: 2px;
+            background: var(--gold);
+        }
+
+        .slide-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(24px, 2.7vw, 34px);
+            font-weight: 800;
+            color: var(--navy-700);
+            line-height: 1.15;
+        }
+
+        .slide-brand-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--navy-600);
+            background: var(--navy-50);
+            border: 1px solid var(--navy-100);
+            padding: 6px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* Slide body */
+        .slide-body {
+            flex: 1;
+            padding: 26px 44px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        /* Cover slide (Slide 1) */
+        .cover-body {
+            flex: 1;
+            padding: 54px 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .cover-accent-line {
+            width: 72px;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 2px;
+            margin-bottom: 22px;
+        }
+
+        .cover-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #f8fafc;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .cover-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(40px, 5vw, 62px);
+            font-weight: 800;
+            line-height: 1.06;
+            color: #ffffff;
+            margin-bottom: 18px;
+            max-width: 780px;
+        }
+
+        .cover-subtitle {
+            font-size: clamp(17px, 1.8vw, 22px);
+            line-height: 1.5;
+            color: #cbd5e1;
+            max-width: 700px;
+            font-weight: 400;
+        }
+
+        .cover-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .pill-dark {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(201, 162, 39, 0.45);
+            color: #f8fafc;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .cover-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            padding-top: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .cover-meta strong {
+            display: block;
+            font-size: 16px;
+            color: #ffffff;
+        }
+
+        .cover-meta span {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .cover-emblem {
+            position: absolute;
+            right: 56px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(201, 162, 39, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        .cover-emblem-inner {
+            width: 186px;
+            height: 186px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 16px;
+        }
+
+        .cover-emblem-inner .icon {
+            font-size: 46px;
+            margin-bottom: 8px;
+        }
+
+        .cover-emblem-inner span {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* Grids and Cards */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            width: 100%;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            width: 100%;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card-navy {
+            background: var(--navy-50);
+            border-color: var(--navy-100);
+        }
+
+        .card-accent {
+            border-top: 4px solid var(--navy-600);
+        }
+
+        .card-gold {
+            border-top: 4px solid var(--gold);
+            background: #fffdf6;
+        }
+
+        .card-problem {
+            background: #fef2f2;
+            border-color: #fecaca;
+            border-top: 4px solid #dc2626;
+        }
+
+        .card-solution {
+            background: #f0f4fa;
+            border-color: #b9cdeb;
+            border-top: 4px solid var(--navy-600);
+        }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--navy-700);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-problem h3 {
+            color: #991b1b;
+        }
+
+        .list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .list li {
+            font-size: 14.5px;
+            line-height: 1.45;
+            color: #1e293b;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .list li::before {
+            content: '▸';
+            position: absolute;
+            left: 4px;
+            color: var(--navy-600);
+            font-weight: 800;
+        }
+
+        .card-problem .list li::before {
+            content: '✕';
+            color: #dc2626;
+            font-size: 12px;
+            top: 2px;
+        }
+
+        .list li strong {
+            color: var(--navy-800);
+        }
+
+        /* Architecture diagram (Slide 4) */
+        .arch-flow {
+            display: grid;
+            grid-template-columns: 1fr auto 1.15fr auto 1fr;
+            align-items: stretch;
+            gap: 14px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .arch-node {
+            background: #ffffff;
+            border: 2px solid var(--navy-600);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .arch-node.highlight {
+            background: var(--navy-700);
+            color: #ffffff;
+            border-color: var(--navy-700);
+        }
+
+        .arch-node.highlight .arch-tag {
+            background: rgba(201, 162, 39, 0.22);
+            color: #fde68a;
+            border-color: rgba(201, 162, 39, 0.5);
+        }
+
+        .arch-node.highlight p,
+        .arch-node.highlight li {
+            color: #dbeafe;
+        }
+
+        .arch-tag {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--navy-600);
+            background: var(--navy-50);
+            border: 1px solid var(--navy-100);
+            padding: 4px 10px;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .arch-node h4 {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .arch-node p {
+            font-size: 13.5px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .arch-connector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: var(--navy-600);
+            font-weight: 800;
+            font-size: 11px;
+            text-align: center;
+            min-width: 78px;
+        }
+
+        .arch-arrow {
+            font-size: 24px;
+            line-height: 1;
+            color: var(--gold);
+        }
+
+        .integrations-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .mini-badge-card {
+            background: var(--navy-50);
+            border: 1px solid var(--navy-100);
+            border-radius: 12px;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mini-badge-card .emoji {
+            font-size: 24px;
+        }
+
+        .mini-badge-card strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--navy-800);
+        }
+
+        .mini-badge-card span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Clean Architecture Layers (Slide 5) */
+        .layers-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .layer-card {
+            border-radius: 16px;
+            padding: 20px 18px;
+            border: 1.5px solid var(--border);
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .layer-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--navy-600);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .layer-card h4 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--navy-800);
+        }
+
+        .layer-path {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 11.5px;
+            background: var(--navy-50);
+            color: var(--navy-600);
+            padding: 4px 8px;
+            border-radius: 6px;
+            width: fit-content;
+            font-weight: 700;
+        }
+
+        .layer-card p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .code-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 6px;
+        }
+
+        .chip {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 11px;
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            padding: 3px 7px;
+            border-radius: 6px;
+        }
+
+        .callout {
+            background: linear-gradient(90deg, var(--navy-700), var(--navy-500));
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 16px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .callout p {
+            font-size: 14px;
+            line-height: 1.45;
+            color: #e2e8f0;
+        }
+
+        .callout strong {
+            color: #fde68a;
+        }
+
+        /* Database & Rules (Slide 6) */
+        .schema-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .table-pill {
+            background: #ffffff;
+            border: 1.5px solid var(--navy-400);
+            color: var(--navy-700);
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+
+        .table-pill.secondary {
+            border-style: dashed;
+            border-color: #64748b;
+            color: #334155;
+        }
+
+        .rule-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 10px 12px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .rule-icon {
+            font-size: 18px;
+            line-height: 1.2;
+        }
+
+        .rule-row strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--navy-800);
+        }
+
+        .rule-row span {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.35;
+        }
+
+        /* Live Demo Slide (Slide 7) */
+        .demo-steps {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .demo-step {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .demo-step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--navy-900);
+            font-weight: 800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .demo-step h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .demo-step p {
+            font-size: 12.5px;
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+
+        /* Bottom Controls */
+        .controls {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(5, 13, 31, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .ctrl-btn.active-toggle {
+            background: var(--gold);
+            color: var(--navy-900);
+            border-color: var(--gold);
+        }
+
+        .dots {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .dot.active {
+            width: 22px;
+            border-radius: 999px;
+            background: var(--gold);
+        }
+
+        .counter {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #cbd5e1;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        /* Speaker Notes Drawer (Hidden by default, press N) */
+        .notes-drawer {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(860px, calc(100vw - 40px));
+            background: rgba(15, 23, 42, 0.96);
+            color: #f8fafc;
+            border: 1px solid rgba(201, 162, 39, 0.55);
+            border-radius: 14px;
+            padding: 14px 20px;
+            z-index: 95;
+            display: none;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .notes-drawer.open {
+            display: block;
+        }
+
+        .notes-drawer-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .notes-drawer p {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 960px) {
+            .cover-emblem { display: none; }
+            .grid-2, .grid-3, .layers-grid, .arch-flow, .demo-steps, .integrations-bar {
+                grid-template-columns: 1fr;
+            }
+            .arch-connector { flex-direction: row; padding: 2px 0; }
+            .arch-arrow { transform: rotate(90deg); }
+            .slide-header, .slide-body, .cover-body { padding: 20px 24px; }
+        }
+
+        /* Print / Save as PDF */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 0;
+            }
+            html, body {
+                overflow: visible !important;
+                background: #ffffff !important;
+                height: auto !important;
+            }
+            .progress-track, .controls, .notes-drawer {
+                display: none !important;
+            }
+            .deck {
+                display: block !important;
+                padding: 0 !important;
+                height: auto !important;
+                width: auto !important;
+            }
+            .slide {
+                position: relative !important;
+                opacity: 1 !important;
+                transform: none !important;
+                pointer-events: auto !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <main class="deck" id="deck">
+
+        <!-- SLIDE 1: PORTADA -->
+        <section class="slide slide-dark active" data-note="Saludo breve: 'Hola, hoy les voy a presentar La Barbería del Barrio, una aplicación web full-stack que desarrollé para digitalizar los turnos, las notificaciones y la venta de insumos de una barbería real. Les cuento rápido el objetivo, cómo está construida por dentro y después pasamos directo a verla funcionando en vivo.' (30-45 seg)">
+            <div class="cover-body">
+                <div class="cover-badge">✂️ Proyecto Web Full-Stack · Producción en la Nube</div>
+
+                <div>
+                    <div class="cover-accent-line"></div>
+                    <h1 class="cover-title">La Barbería del Barrio</h1>
+                    <p class="cover-subtitle">
+                        Sistema web integral para la <strong>gestión inteligente de turnos</strong>, notificaciones automáticas y <strong>tienda online de insumos</strong> con pagos integrados.
+                    </p>
+                    <div class="cover-pills">
+                        <span class="pill-dark">Vue.js 3 + Tailwind CSS</span>
+                        <span class="pill-dark">PHP 8 + Slim Framework 4</span>
+                        <span class="pill-dark">MySQL / MariaDB</span>
+                        <span class="pill-dark">JWT Auth</span>
+                        <span class="pill-dark">Mercado Pago &amp; SMTP</span>
+                    </div>
+                </div>
+
+                <div class="cover-footer">
+                    <div class="cover-meta">
+                        <strong>Emiliano Lunardi</strong>
+                        <span>Presentación de Proyecto · Diciembre 2026</span>
+                    </div>
+                    <div class="cover-meta" style="text-align: right;">
+                        <strong>Vercel + Alwaysdata</strong>
+                        <span>Frontend SPA + API REST en Producción</span>
+                    </div>
+                </div>
+
+                <div class="cover-emblem" aria-hidden="true">
+                    <div class="cover-emblem-inner">
+                        <div class="icon">💈</div>
+                        <span>Turnos &amp; Tienda</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: PROBLEMA Y SOLUCIÓN -->
+        <section class="slide" data-note="Explicá el porqué del proyecto: muchas barberías de barrio dependen de WhatsApp y agendas en papel, lo que genera turnos superpuestos, tiempo perdido contestando mensajes y cero seguimiento de ventas de productos. Nuestra solución centraliza todo en una sola web usable tanto en celular como en PC. (1 min)">
+            <header class="slide-header">
+                <div>
+                    <div class="slide-kicker">01 · Contexto y Objetivo</div>
+                    <h2 class="slide-title">Del caos por WhatsApp a una gestión digital ordenada</h2>
+                </div>
+                <span class="slide-brand-tag">La Barbería del Barrio</span>
+            </header>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <article class="card card-problem">
+                        <h3>⚠️ Problemática Actual</h3>
+                        <ul class="list">
+                            <li><strong>Reservas manuales:</strong> turnos tomados por WhatsApp o cuaderno que interrumpen al barbero mientras trabaja.</li>
+                            <li><strong>Choques de horarios:</strong> riesgo constante de superponer clientes o olvidar turnos fijos semanales.</li>
+                            <li><strong>Falta de avisos claros:</strong> el cliente no recibe confirmación formal ni aviso inmediato ante cancelaciones.</li>
+                            <li><strong>Venta de insumos informal:</strong> productos sin catálogo visible, sin control de stock ni pago online.</li>
+                        </ul>
+                    </article>
+
+                    <article class="card card-solution">
+                        <h3>✅ Nuestra Solución</h3>
+                        <ul class="list">
+                            <li><strong>Autogestión 24/7:</strong> el cliente elige barbero, servicios, día y horario disponible en segundos.</li>
+                            <li><strong>Agenda validada por reglas reales:</strong> bloquea días cerrados, aplica bloques de 40 min y evita solapamientos.</li>
+                            <li><strong>Comunicación automática:</strong> avisos en pantalla + bandeja de correos y envío SMTP al confirmar o cancelar.</li>
+                            <li><strong>Tienda integrada:</strong> catálogo con fotos, stock actualizado, carrito y cobro vía <strong>Mercado Pago</strong>.</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: ROLES Y FUNCIONALIDADES -->
+        <section class="slide" data-note="Acá mostrá que el sistema tiene dos experiencias bien separadas según el rol del usuario autenticado. Destacá especialmente los turnos fijos del admin, las notificaciones con campana + mails del cliente, y la personalización de logo y galería que se sincroniza entre PC y celular. (1 min)">
+            <header class="slide-header">
+                <div>
+                    <div class="slide-kicker">02 · Alcance Funcional</div>
+                    <h2 class="slide-title">Dos perfiles, una plataforma completa</h2>
+                </div>
+                <span class="slide-brand-tag">Roles &amp; Permisos</span>
+            </header>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <article class="card card-accent">
+                        <h3>👤 Perfil Cliente</h3>
+                        <ul class="list">
+                            <li><strong>Registro e inicio de sesión</strong> seguros con sesión persistente.</li>
+                            <li><strong>Reserva de turnos:</strong> selección de peluquero, uno o varios servicios y franjas libres reales.</li>
+                            <li><strong>Historial y reseñas:</strong> seguimiento de turnos y calificación de 1 a 5 estrellas con comentarios.</li>
+                            <li><strong>Avisos y “Mis Mails”:</strong> banner automático, campana de notificaciones y bandeja de correos recibidos.</li>
+                            <li><strong>Tienda online:</strong> exploración de insumos, carrito de compras y checkout con Mercado Pago.</li>
+                        </ul>
+                    </article>
+
+                    <article class="card card-gold">
+                        <h3>🛠️ Perfil Administrador / Barbero</h3>
+                        <ul class="list">
+                            <li><strong>Agenda diaria y estados:</strong> confirmar, completar o cancelar turnos disparando notificaciones al cliente.</li>
+                            <li><strong>Turnos fijos semanales:</strong> bloqueo de horarios recurrentes para clientes habituales.</li>
+                            <li><strong>Peluqueros y servicios:</strong> alta/baja del staff y asignación de qué servicios realiza cada uno.</li>
+                            <li><strong>Insumos y ventas:</strong> ABM de productos con carga de imágenes, stock, pedidos y entregas.</li>
+                            <li><strong>Identidad y configuración:</strong> carga de logo, galería de trabajos, SMTP real y credenciales de Mercado Pago.</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: ARQUITECTURA CLOUD Y STACK -->
+        <section class="slide" data-note="Esta diapositiva demuestra que no es una página local más: está desacoplada y desplegada en producción. El Frontend SPA corre en Vercel, se comunica por HTTP/JSON con tokens JWT hacia la API REST en PHP/Slim alojada en Alwaysdata, que a su vez persiste en MySQL y se integra con Mercado Pago y SMTP. Además detecta localhost automáticamente para desarrollo en XAMPP. (1 min)">
+            <header class="slide-header">
+                <div>
+                    <div class="slide-kicker">03 · Arquitectura y Despliegue</div>
+                    <h2 class="slide-title">Arquitectura desacoplada en producción</h2>
+                </div>
+                <span class="slide-brand-tag">Cloud Ready</span>
+            </header>
+            <div class="slide-body">
+                <div class="arch-flow">
+                    <div class="arch-node">
+                        <span class="arch-tag">Frontend · Vercel</span>
+                        <h4>SPA Responsive</h4>
+                        <p>Interfaz ligera y rápida accesible desde PC y celular.</p>
+                        <div class="code-chips">
+                            <span class="chip">Vue.js 3</span>
+                            <span class="chip">Vue Router 4</span>
+                            <span class="chip">Tailwind CSS</span>
+                            <span class="chip">Axios</span>
+                        </div>
+                    </div>
+
+                    <div class="arch-connector">
+                        <span>HTTPS / JSON</span>
+                        <span class="arch-arrow">⇄</span>
+                        <span>JWT + CORS</span>
+                    </div>
+
+                    <div class="arch-node highlight">
+                        <span class="arch-tag">Backend API · Alwaysdata</span>
+                        <h4>API REST en PHP 8</h4>
+                        <p>Micro-framework <strong>Slim 4 (PSR-7)</strong> con rutas públicas y grupo <code>/api/privado</code> protegido por <code>JwtMiddleware</code>.</p>
+                        <div class="code-chips">
+                            <span class="chip">Slim 4</span>
+                            <span class="chip">firebase/php-jwt</span>
+                            <span class="chip">PSR-4</span>
+                            <span class="chip">Uploads API</span>
+                        </div>
+                    </div>
+
+                    <div class="arch-connector">
+                        <span>PDO</span>
+                        <span class="arch-arrow">⇄</span>
+                        <span>SQL Seguro</span>
+                    </div>
+
+                    <div class="arch-node">
+                        <span class="arch-tag">Datos · Alwaysdata</span>
+                        <h4>MySQL / MariaDB</h4>
+                        <p>Base relacional normalizada con claves foráneas y borrado en cascada.</p>
+                        <div class="code-chips">
+                            <span class="chip">InnoDB</span>
+                            <span class="chip">Prepared Stmts</span>
+                            <span class="chip">utf8mb4</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="integrations-bar">
+                    <div class="mini-badge-card">
+                        <span class="emoji">💳</span>
+                        <div>
+                            <strong>Mercado Pago + Webhooks</strong>
+                            <span>Soporta modos Demo, Sandbox y Producción desde el panel admin.</span>
+                        </div>
+                    </div>
+                    <div class="mini-badge-card">
+                        <span class="emoji">✉️</span>
+                        <div>
+                            <strong>Correo SMTP Configurable</strong>
+                            <span>Envío real de confirmaciones/cancelaciones + respaldo en bandeja web.</span>
+                        </div>
+                    </div>
+                    <div class="mini-badge-card">
+                        <span class="emoji">💻</span>
+                        <div>
+                            <strong>Dual Local / Nube</strong>
+                            <span>Funciona igual en XAMPP local y en Vercel + Alwaysdata sin tocar código.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: CLEAN ARCHITECTURE EN PHP -->
+        <section class="slide" data-note="Si el profesor valora calidad de código, esta es tu diapositiva estrella. Explicá que el backend no es un PHP mezclado con HTML ni scripts sueltos: está organizado en 4 capas con responsabilidades separadas e inyección de dependencias en public/index.php. (1 min)">
+            <header class="slide-header">
+                <div>
+                    <div class="slide-kicker">04 · Ingeniería de Software</div>
+                    <h2 class="slide-title">Backend organizado en Arquitectura en Capas</h2>
+                </div>
+                <span class="slide-brand-tag">Clean Architecture · PSR-4</span>
+            </header>
+            <div class="slide-body">
+                <div class="layers-grid">
+                    <div class="layer-card">
+                        <div class="layer-num">1</div>
+                        <h4>Presentation</h4>
+                        <span class="layer-path">src/Presentation</span>
+                        <p>Recibe peticiones HTTP, valida el token JWT y devuelve respuestas JSON estandarizadas.</p>
+                        <div class="code-chips">
+                            <span class="chip">AuthController</span>
+                            <span class="chip">TurnoController</span>
+                            <span class="chip">CatalogoController</span>
+                            <span class="chip">TiendaController</span>
+                            <span class="chip">JwtMiddleware</span>
+                        </div>
+                    </div>
+
+                    <div class="layer-card">
+                        <div class="layer-num">2</div>
+                        <h4>Application</h4>
+                        <span class="layer-path">src/Application</span>
+                        <p>Orquesta casos de uso, validaciones de negocio e integraciones externas.</p>
+                        <div class="code-chips">
+                            <span class="chip">AuthService</span>
+                            <span class="chip">TurnoService</span>
+                            <span class="chip">MercadoPagoService</span>
+                            <span class="chip">EmailService</span>
+                        </div>
+                    </div>
+
+                    <div class="layer-card">
+                        <div class="layer-num">3</div>
+                        <h4>Domain</h4>
+                        <span class="layer-path">src/Domain</span>
+                        <p>Modela las entidades centrales del negocio independientes de la base de datos.</p>
+                        <div class="code-chips">
+                            <span class="chip">Usuario</span>
+                            <span class="chip">Peluquero</span>
+                            <span class="chip">Servicio</span>
+                            <span class="chip">Turno</span>
+                        </div>
+                    </div>
+
+                    <div class="layer-card">
+                        <div class="layer-num">4</div>
+                        <h4>Infrastructure</h4>
+                        <span class="layer-path">src/Infrastructure</span>
+                        <p>Encapsula el acceso a MySQL vía PDO y consultas preparadas mediante repositorios.</p>
+                        <div class="code-chips">
+                            <span class="chip">Database</span>
+                            <span class="chip">UsuarioRepository</span>
+                            <span class="chip">TurnoRepository</span>
+                            <span class="chip">CatalogoRepository</span>
+                            <span class="chip">TiendaRepository</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="callout">
+                    <p><strong>¿Por qué importa esta separación?</strong> Permite modificar reglas de negocio, cambiar de proveedor de pagos o migrar la base de datos sin romper el resto del sistema, manteniendo código limpio y fácil de escalar.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: BASE DE DATOS, REGLAS Y SEGURIDAD -->
+        <section class="slide" data-note="Resumí el modelo de datos y destacá las reglas reales implementadas en el servidor (no solo en el frontend): martes a sábado, bloques de 40 min, chequeo de disponibilidad, bcrypt para contraseñas, JWT y consultas preparadas PDO contra SQL Injection. (45 seg)">
+            <header class="slide-header">
+                <div>
+                    <div class="slide-kicker">05 · Datos, Negocio y Seguridad</div>
+                    <h2 class="slide-title">Modelo relacional y reglas validadas en servidor</h2>
+                </div>
+                <span class="slide-brand-tag">MySQL + Seguridad</span>
+            </header>
+            <div class="slide-body">
+                <div class="grid-2">
+                    <div class="card card-navy">
+                        <h3>🗄️ Modelo de Datos Relacional</h3>
+                        <p style="font-size: 13.5px; color: var(--muted); line-height: 1.45;">
+                            Tablas principales con relaciones <strong>1:N</strong> y <strong>N:M</strong> (integridad referencial en InnoDB):
+                        </p>
+                        <div class="schema-pills">
+                            <span class="table-pill">roles</span>
+                            <span class="table-pill">usuarios</span>
+                            <span class="table-pill">peluqueros</span>
+                            <span class="table-pill">servicios</span>
+                            <span class="table-pill">peluquero_servicio</span>
+                            <span class="table-pill">turnos</span>
+                            <span class="table-pill">turno_servicio</span>
+                            <span class="table-pill">productos</span>
+                            <span class="table-pill">pedidos</span>
+                            <span class="table-pill">pedido_detalle</span>
+                        </div>
+                        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">
+                            Tablas complementarias autogestionadas por el backend:
+                        </p>
+                        <div class="schema-pills">
+                            <span class="table-pill secondary">turnos_fijos</span>
+                            <span class="table-pill secondary">notificaciones</span>
+                            <span class="table-pill secondary">correos_enviados</span>
+                            <span class="table-pill secondary">config_apariencia</span>
+                            <span class="table-pill secondary">config_pagos</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 11px;">
+                        <div class="rule-row">
+                            <span class="rule-icon">📅</span>
+                            <div>
+                                <strong>Reglas Horarias Reales en Backend</strong>
+                                <span>Bloquea domingos/lunes y valida franjas de 09:20–13:20 y 15:20–20:00 en bloques exactos de 40 minutos.</span>
+                            </div>
+                        </div>
+                        <div class="rule-row">
+                            <span class="rule-icon">🚫</span>
+                            <div>
+                                <strong>Control Anti-Superposición</strong>
+                                <span>Verifica disponibilidad por barbero cruzando turnos reservados y turnos fijos semanales antes de confirmar.</span>
+                            </div>
+                        </div>
+                        <div class="rule-row">
+                            <span class="rule-icon">🔐</span>
+                            <div>
+                                <strong>Seguridad de Acceso y Datos</strong>
+                                <span>Contraseñas hasheadas con <code>bcrypt</code>, rutas privadas protegidas con <strong>JWT</strong> y consultas parametrizadas con <strong>PDO</strong>.</span>
+                            </div>
+                        </div>
+                        <div class="rule-row">
+                            <span class="rule-icon">🛡️</span>
+                            <div>
+                                <strong>Control de Roles</strong>
+                                <span>Separación estricta entre Cliente y Administrador tanto en rutas del frontend (Vue Router) como en endpoints de la API.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: DEMO EN VIVO -->
+        <section class="slide slide-dark" data-note="¡Acá cambiás de pestaña a la aplicación real! Seguí el orden de estos 5 pasos (tené el Cliente en una ventana y el Admin en incógnito para mostrar la magia de las notificaciones en vivo sin perder tiempo). Dedicale 4 a 5 minutos a la demo. (Transición)">
+            <div class="cover-body" style="justify-content: center;">
+                <div>
+                    <div class="cover-badge" style="margin-bottom: 18px;">🚀 Demostración en Tiempo Real</div>
+                    <h2 class="cover-title" style="font-size: clamp(34px, 4.2vw, 52px); margin-bottom: 12px;">
+                        Veamos la aplicación en vivo
+                    </h2>
+                    <p class="cover-subtitle" style="font-size: 18px;">
+                        Recorrido completo del flujo real conectando la vista de <strong>Cliente</strong> con el panel de <strong>Administrador</strong>.
+                    </p>
+                </div>
+
+                <div class="demo-steps">
+                    <div class="demo-step">
+                        <div class="demo-step-num">1</div>
+                        <h4>Acceso &amp; Reserva</h4>
+                        <p>Ingreso como cliente, selección de barbero, servicios, fecha válida y horario libre.</p>
+                    </div>
+                    <div class="demo-step">
+                        <div class="demo-step-num">2</div>
+                        <h4>Agenda Admin</h4>
+                        <p>Visualización del turno en el panel admin, confirmación de estado y turnos fijos.</p>
+                    </div>
+                    <div class="demo-step">
+                        <div class="demo-step-num">3</div>
+                        <h4>Avisos &amp; Mails</h4>
+                        <p>Notificación inmediata al cliente (banner + campana + bandeja “Mis Mails”) y reseña.</p>
+                    </div>
+                    <div class="demo-step">
+                        <div class="demo-step-num">4</div>
+                        <h4>Tienda &amp; Pago</h4>
+                        <p>Compra de insumos con control de stock, checkout de Mercado Pago y registro en Ventas.</p>
+                    </div>
+                    <div class="demo-step">
+                        <div class="demo-step-num">5</div>
+                        <h4>Gestión Integral</h4>
+                        <p>ABM de peluqueros/productos, carga de logo y galería compartida entre dispositivos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: CONCLUSIONES Y CIERRE -->
+        <section class="slide" data-note="Después de la demo, volvés 30 segundos a esta última diapositiva para cerrar prolijo: resumís los logros, mencionás 2 o 3 mejoras futuras (esto siempre suma puntos porque muestra visión de producto) y abrís a preguntas. (45 seg)">
+            <header class="slide-header">
+                <div>
+                    <div class="slide-kicker">06 · Cierre y Proyección</div>
+                    <h2 class="slide-title">Resultados logrados y próximos pasos</h2>
+                </div>
+                <span class="slide-brand-tag">Conclusiones</span>
+            </header>
+            <div class="slide-body">
+                <div class="grid-2" style="margin-bottom: 22px;">
+                    <article class="card card-accent">
+                        <h3>🏆 Logros del Proyecto</h3>
+                        <ul class="list">
+                            <li><strong>Producto funcional en producción:</strong> accesible desde cualquier PC o celular (Vercel + Alwaysdata).</li>
+                            <li><strong>Resuelve un caso de uso real:</strong> automatiza la agenda, la comunicación con clientes y la venta de insumos.</li>
+                            <li><strong>Base técnica sólida:</strong> API REST desacoplada, arquitectura en capas, JWT y pagos integrados.</li>
+                        </ul>
+                    </article>
+
+                    <article class="card card-gold">
+                        <h3>🔭 Evolución Futura</h3>
+                        <ul class="list">
+                            <li><strong>Recordatorios por WhatsApp:</strong> aviso automático 2 horas antes del turno para reducir ausencias.</li>
+                            <li><strong>Dashboard de métricas:</strong> reportes de ingresos por barbero, servicios más pedidos y stock crítico.</li>
+                            <li><strong>Modo PWA instalable:</strong> ícono directo en el celular del cliente y notificaciones push nativas.</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <div class="callout" style="justify-content: center; text-align: center; flex-direction: column; gap: 6px; padding: 22px;">
+                    <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 26px; font-weight: 800; color: #ffffff;">
+                        ¡Muchas gracias por su atención!
+                    </div>
+                    <p style="font-size: 14.5px; color: #cbd5e1;">
+                        Espacio abierto para preguntas y consultas técnicas · <strong>La Barbería del Barrio</strong>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Speaker Notes Drawer (Toggle with N) -->
+    <aside class="notes-drawer" id="notesDrawer">
+        <div class="notes-drawer-title">📝 Nota rápida del presentador (tecla N para ocultar)</div>
+        <p id="notesText"></p>
+    </aside>
+
+    <!-- Navigation Bar -->
+    <nav class="controls" aria-label="Controles de presentación">
+        <button class="ctrl-btn" id="prevBtn" title="Anterior (←)">← Anterior</button>
+        <div class="dots" id="dots"></div>
+        <span class="counter" id="counter">1 / 8</span>
+        <button class="ctrl-btn" id="nextBtn" title="Siguiente (→)">Siguiente →</button>
+        <button class="ctrl-btn" id="notesBtn" title="Mostrar/ocultar notas (N)">Notas</button>
+        <button class="ctrl-btn" id="fsBtn" title="Pantalla completa (F)">⛶</button>
+        <button class="ctrl-btn" id="printBtn" title="Guardar como PDF">PDF</button>
+    </nav>
+
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const dotsContainer = document.getElementById('dots');
+        const counter = document.getElementById('counter');
+        const progressFill = document.getElementById('progressFill');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const notesBtn = document.getElementById('notesBtn');
+        const notesDrawer = document.getElementById('notesDrawer');
+        const notesText = document.getElementById('notesText');
+        const fsBtn = document.getElementById('fsBtn');
+        const printBtn = document.getElementById('printBtn');
+
+        let current = 0;
+
+        // Create dot indicators
+        slides.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.className = 'dot' + (idx === 0 ? ' active' : '');
+            dot.title = `Ir a diapositiva ${idx + 1}`;
+            dot.addEventListener('click', () => goTo(idx));
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = Array.from(document.querySelectorAll('.dot'));
+
+        function goTo(index) {
+            if (index < 0 || index >= slides.length) return;
+            slides[current].classList.remove('active');
+            dots[current].classList.remove('active');
+
+            current = index;
+            slides[current].classList.add('active');
+            dots[current].classList.add('active');
+
+            counter.textContent = `${current + 1} / ${slides.length}`;
+            progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+            prevBtn.disabled = current === 0;
+            nextBtn.disabled = current === slides.length - 1;
+            notesText.textContent = slides[current].dataset.note || '';
+        }
+
+        function toggleNotes() {
+            const isOpen = notesDrawer.classList.toggle('open');
+            notesBtn.classList.toggle('active-toggle', isOpen);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.();
+            } else {
+                document.exitFullscreen?.();
+            }
+        }
+
+        prevBtn.addEventListener('click', () => goTo(current - 1));
+        nextBtn.addEventListener('click', () => goTo(current + 1));
+        notesBtn.addEventListener('click', toggleNotes);
+        fsBtn.addEventListener('click', toggleFullscreen);
+        printBtn.addEventListener('click', () => window.print());
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                goTo(current + 1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                goTo(current - 1);
+            } else if (e.key === 'Home') {
+                goTo(0);
+            } else if (e.key === 'End') {
+                goTo(slides.length - 1);
+            } else if (e.key.toLowerCase() === 'n') {
+                toggleNotes();
+            } else if (e.key.toLowerCase() === 'f') {
+                toggleFullscreen();
+            }
+        });
+
+        // Initialize
+        goTo(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Barber&iacute;a del Barrio - Gesti&oacute;n de Turnos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blue: {
+                            50: '#f0f4fa',
+                            100: '#dce6f5',
+                            200: '#b9cdeb',
+                            300: '#7da2d9',
+                            400: '#163b73',
+                            500: '#04255b',
+                            600: '#0a264e',
+                            700: '#0b183a',
+                            800: '#07122b',
+                            900: '#050d1f',
+                            950: '#030712',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Vue.js 3 y Vue Router -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/vue-router@4.0.15/dist/vue-router.global.js"></script>
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+        body {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        input, select, textarea, option {
+            color: #000000 !important;
+            background-color: #ffffff !important;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #52525b !important;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+        }
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-white text-black font-sans antialiased min-h-screen">
+    
+    <div id="app" class="flex flex-col min-h-screen bg-white text-black">
+        <!-- Navegación global administrada por Vue -->
+        <header class="bg-white text-black shadow-md border-b-2 border-blue-600">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <!-- Logo de la Barbería -->
+                    <div class="relative flex items-center gap-3">
+                        <img v-if="logoUrl" :src="logoUrl" alt="Logo La Barbería del Barrio" class="h-12 w-12 object-contain rounded-full border-2 border-blue-600 bg-white cursor-pointer" @click="$router.push('/')">
+                        <h1 class="text-2xl font-extrabold tracking-wider cursor-pointer text-black hover:text-blue-600 transition-colors" @click="$router.push('/')">
+                            La Barber&iacute;a del Barrio
+                        </h1>
+                    </div>
+                    <!-- Botón para cargar/cambiar logo (SOLO ADMIN) -->
+                    <template v-if="isLoggedIn && user.id_rol === 1">
+                        <label class="cursor-pointer bg-white hover:bg-blue-600 text-black hover:text-white border border-blue-600/70 px-3 py-1 rounded text-xs font-semibold transition-colors flex items-center gap-1" title="Subir o cambiar el logo de la barbería">
+                            <span>&#x1F4F7; Cargar Logo</span>
+                            <input type="file" accept="image/*" class="hidden" @change="cargarLogo">
+                        </label>
+                        <button v-if="logoUrl" @click="quitarLogo" class="text-xs text-blue-600 hover:text-blue-700 underline" title="Quitar logo">
+                            Quitar
+                        </button>
+                    </template>
+                </div>
+
+                <nav v-if="!isLoggedIn" class="flex flex-wrap items-center justify-center gap-4">
+                    <router-link to="/login" class="text-black hover:text-blue-600 font-semibold transition-colors">Iniciar Sesi&oacute;n</router-link>
+                    <router-link to="/registro" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-bold shadow-md transition-colors">Registrarse</router-link>
+                </nav>
+                <nav v-else class="flex flex-wrap items-center justify-center gap-4">
+                    <span class="text-black font-semibold">Hola, <strong class="text-blue-600">{{ user.nombre }}</strong></span>
+                    <template v-if="user.id_rol === 1">
+                        <router-link to="/agenda-admin" class="text-black hover:text-blue-600 font-medium transition-colors">Agenda</router-link>
+                        <router-link to="/gestion-peluqueros" class="text-black hover:text-blue-600 font-medium transition-colors">Peluqueros</router-link>
+                        <router-link to="/admin-productos" class="text-black hover:text-blue-600 font-medium transition-colors">Insumos</router-link>
+                        <router-link to="/admin-pedidos" class="text-black hover:text-blue-600 font-medium transition-colors">Ventas</router-link>
+                        <router-link to="/reservar" class="text-black hover:text-blue-600 font-medium transition-colors">Fotos Trabajos</router-link>
+                    </template>
+                    <template v-else>
+                        <router-link to="/reservar" class="text-black hover:text-blue-600 font-medium transition-colors">Reservar</router-link>
+                        <router-link to="/historial" class="text-black hover:text-blue-600 font-medium transition-colors">Mis Turnos</router-link>
+                        <router-link to="/tienda" class="text-black hover:text-blue-600 font-medium transition-colors">Tienda</router-link>
+                        <router-link to="/mis-pedidos" class="text-black hover:text-blue-600 font-medium transition-colors">Mis Pedidos</router-link>
+
+                        <!-- Campanita de Notificaciones del Cliente -->
+                        <div class="relative">
+                            <button @click="toggleNotificaciones" class="relative bg-white hover:bg-blue-50 border border-blue-600/60 text-black px-3 py-1 rounded flex items-center gap-1.5 transition-colors" title="Ver notificaciones">
+                                <span>&#x1F514;</span>
+                                <span class="text-xs font-bold">Avisos</span>
+                                <span v-if="notificacionesNoLeidas > 0" class="bg-blue-600 text-white text-xs font-extrabold px-1.5 py-0.5 rounded-full animate-pulse">
+                                    {{ notificacionesNoLeidas }}
+                                </span>
+                            </button>
+
+                            <!-- Panel desplegable de Notificaciones -->
+                            <div v-if="mostrarNotificaciones" class="absolute right-0 mt-2 w-80 sm:w-96 bg-white border-2 border-blue-600 rounded-lg shadow-2xl z-50 overflow-hidden">
+                                <div class="bg-blue-50 px-4 py-2.5 border-b border-blue-600/40 flex justify-between items-center">
+                                    <span class="font-bold text-sm text-black">Notificaciones de tus Turnos</span>
+                                    <button @click="mostrarNotificaciones = false" class="text-black/70 hover:text-blue-600 text-sm font-bold">&#x2715;</button>
+                                </div>
+                                <div class="max-h-80 overflow-y-auto divide-y divide-gray-200">
+                                    <div v-if="notificaciones.length === 0" class="p-4 text-center text-sm text-black/70">
+                                        No ten&eacute;s notificaciones por el momento.
+                                    </div>
+                                    <div v-for="n in notificaciones" :key="n.id_notificacion" class="p-3.5 text-sm text-black hover:bg-gray-50 transition-colors" :class="Number(n.leida) === 0 ? 'bg-blue-50 border-l-4 border-blue-600' : ''">
+                                        <p class="font-medium leading-snug">{{ n.mensaje }}</p>
+                                        <span class="block text-xs text-black/60 mt-1">{{ new Date(n.fecha_creacion).toLocaleString() }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    <span class="text-blue-600 font-bold">|</span>
+                    <button @click="logout" class="bg-blue-600/10 border border-blue-600 text-black hover:bg-blue-600 hover:text-white px-3 py-1 rounded font-bold transition-colors">Cerrar Sesi&oacute;n</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Banner automático cuando al cliente le llega una notificación nueva del Admin -->
+        <div v-if="isLoggedIn && user.id_rol !== 1 && ultimaNotificacionNoLeida" class="bg-blue-50 border-b-2 border-blue-600 px-4 py-3 shadow-md">
+            <div class="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-black text-sm sm:text-base font-bold">
+                    <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded uppercase tracking-wider">Nuevo Aviso</span>
+                    <span>{{ ultimaNotificacionNoLeida.mensaje }}</span>
+                </div>
+                <button @click="marcarLeidas" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded whitespace-nowrap transition-colors">
+                    Entendido &#x2713;
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenido principal -->
+        <main class="flex-grow container mx-auto px-4 py-8 text-black">
+            <router-view v-slot="{ Component }">
+                <transition name="fade" mode="out-in">
+                    <component :is="Component" />
+                </transition>
+            </router-view>
+        </main>
+
+        <!-- BANDEJA DE CORREOS RECIBIDOS (Confirmaciones y Cancelaciones de Turnos por Mail) -->
+        <div v-if="isLoggedIn && user.id_rol !== 1" class="fixed bottom-4 right-4 z-50 flex flex-col items-end">
+            <!-- Ventana de Bandeja de Mails abierta -->
+            <div v-if="bandejaMailAbierta" class="w-80 sm:w-96 bg-white border-2 border-blue-600 rounded-2xl shadow-2xl overflow-hidden mb-3 flex flex-col">
+                <!-- Cabecera -->
+                <div class="bg-blue-600 text-white px-4 py-3 flex justify-between items-center shadow">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-lg">&#x2709;&#xFE0F;</span>
+                        <div>
+                            <p class="font-extrabold text-sm leading-tight">Correos Recibidos</p>
+                            <p class="text-xs text-white/90 truncate max-w-[210px]">{{ emailCliente || user.email || 'Tu casilla de correo' }}</p>
+                        </div>
+                    </div>
+                    <button @click="bandejaMailAbierta = false" class="text-white hover:text-gray-200 font-extrabold text-lg leading-none px-1" title="Cerrar">&#x2715;</button>
+                </div>
+
+                <!-- Lista de Mails -->
+                <div class="p-4 max-h-80 overflow-y-auto space-y-3 bg-gray-50 flex flex-col">
+                    <div v-if="correosCliente.length === 0" class="text-center text-black/60 text-xs py-8">
+                        Aqu&iacute; ver&aacute;s los mails de confirmaci&oacute;n o cancelaci&oacute;n de tus turnos enviados a tu correo.
+                    </div>
+                    <div v-for="c in correosCliente" :key="c.id_correo"
+                        class="bg-white border border-blue-600/60 text-black rounded-xl p-3.5 shadow-md">
+                        <div class="flex justify-between items-start gap-2 border-b border-gray-200 pb-2 mb-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-blue-600">{{ c.asunto }}</p>
+                                <p class="text-[11px] text-black/70">Para: {{ c.email_destino }}</p>
+                            </div>
+                            <span class="text-[10px] text-black/60 whitespace-nowrap">{{ formatearHoraMail(c.fecha_envio) }}</span>
+                        </div>
+                        <p class="text-xs text-black whitespace-pre-line leading-relaxed">{{ c.cuerpo }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón flotante para ver Mails recibidos -->
+            <button @click="abrirBandejaMail" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-full shadow-2xl border-2 border-white/20 flex items-center gap-2 font-bold text-sm transition-transform hover:scale-105">
+                <span>&#x2709;&#xFE0F;</span>
+                <span>Mis Mails</span>
+                <span v-if="correosNoLeidos > 0" class="bg-white text-blue-700 text-xs font-extrabold px-2 py-0.5 rounded-full border border-blue-600">
+                    {{ correosNoLeidos }}
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Configuración de URL del backend (Alwaysdata / XAMPP local) -->
+    <script src="config.js?v=2"></script>
+    <!-- Cargar la logica de la app -->
+    <script src="app.js?v=66"></script>
+</body>
+</html>
