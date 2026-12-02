@@ -1,0 +1,28 @@
+{
+    "name": "uai/barberbook",
+    "description": "API REST para gestión de turnos BarberBook",
+    "type": "project",
+    "require": {
+        "php": ">=7.4",
+        "slim/slim": "^4.0",
+        "slim/psr7": "^1.6",
+        "firebase/php-jwt": "^6.0"
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": [
+                    "PKSA-y2cr-5h3j-g3ys"
+                ]
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Domain\\": "src/Domain/",
+            "Application\\": "src/Application/",
+            "Infrastructure\\": "src/Infrastructure/",
+            "Presentation\\": "src/Presentation/"
+        }
+    }
+}

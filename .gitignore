@@ -1,0 +1,10 @@
+config.local.php
+alwaysdata_backend.zip
+.env
+.DS_Store
+Thumbs.db
+test_db*.php
+test_pedido.php
+del_test.php
+public/test.php
+public/test_post.txt

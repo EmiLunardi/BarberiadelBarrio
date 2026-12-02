@@ -1,0 +1,12 @@
+RewriteEngine on
+
+# Preservar el header Authorization en Apache CGI / PHP-FPM (Alwaysdata)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+RewriteCond %{REQUEST_URI} !/frontend/
+RewriteCond %{REQUEST_URI} !/uploads/
+RewriteRule ^$ public/ [L]
+RewriteCond %{REQUEST_URI} !/frontend/
+RewriteCond %{REQUEST_URI} !/uploads/
+RewriteRule (.*) public/$1 [L]
